@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo Cáo Phát Hiện Giao Dịch Bất Thường – Sổ Cái</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #09090f;
+    --surface: #111119;
+    --surface2: #18181f;
+    --border: #2a2a3a;
+    --accent: #f5a623;
+    --accent2: #e8416a;
+    --accent3: #3ecfcf;
+    --accent4: #8b5cf6;
+    --text: #e8e8f0;
+    --text-muted: #7a7a9a;
+    --green: #22d3a0;
+    --red: #f25c7e;
+    --yellow: #f5a623;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,166,35,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* HEADER */
+  header {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,166,35,0.12);
+    border: 1px solid rgba(245,166,35,0.3);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  .header-badge::before { content: '◆'; font-size: 8px; }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-meta {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .meta-value { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; color: var(--text); }
+
+  /* SECTION TITLES */
+  .section { margin-bottom: 56px; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    background: rgba(245,166,35,0.08);
+    border: 1px solid rgba(245,166,35,0.2);
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+  .kpi-card.yellow::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .kpi-card.teal::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .kpi-card.purple::before { background: linear-gradient(90deg, var(--accent4), transparent); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .kpi-card:hover { border-color: rgba(245,166,35,0.3); }
+  .kpi-icon { font-size: 24px; margin-bottom: 12px; }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px; font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-card.red .kpi-value { color: var(--red); }
+  .kpi-card.yellow .kpi-value { color: var(--accent); }
+  .kpi-card.teal .kpi-value { color: var(--accent3); }
+  .kpi-card.purple .kpi-value { color: var(--accent4); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+  /* CHART CONTAINERS */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 768px) {
+    .chart-grid, .chart-grid-3 { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .chart-card.wide { grid-column: span 2; }
+  @media (max-width: 768px) { .chart-card.wide { grid-column: span 1; } }
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chart-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap.tall { height: 300px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  thead th {
+    padding: 14px 16px;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: rgba(245,166,35,0.03); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 12px 16px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .badge-red { background: rgba(242,92,126,0.15); color: var(--red); border: 1px solid rgba(242,92,126,0.2); }
+  .badge-yellow { background: rgba(245,166,35,0.15); color: var(--accent); border: 1px solid rgba(245,166,35,0.2); }
+  .badge-teal { background: rgba(62,207,207,0.12); color: var(--accent3); border: 1px solid rgba(62,207,207,0.2); }
+  .badge-green { background: rgba(34,211,160,0.12); color: var(--green); border: 1px solid rgba(34,211,160,0.2); }
+  .badge-purple { background: rgba(139,92,246,0.12); color: var(--accent4); border: 1px solid rgba(139,92,246,0.2); }
+  .amount-high { color: var(--red); font-weight: 600; font-family: 'Syne', sans-serif; }
+  .account-id { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; color: var(--accent3); }
+  .txn-id { font-family: monospace; font-size: 12px; color: var(--text-muted); }
+
+  /* RISK BAR */
+  .risk-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .risk-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 4px; }
+  .risk-pct { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; min-width: 40px; text-align: right; }
+
+  /* INSIGHT CARDS */
+  .insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex; gap: 16px;
+  }
+  .insight-icon { font-size: 28px; flex-shrink: 0; }
+  .insight-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .insight-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* CONCLUSION */
+  .conclusion {
+    background: linear-gradient(135deg, rgba(245,166,35,0.06), rgba(232,65,106,0.06));
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 16px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .conclusion::before {
+    content: '⚠';
+    position: absolute;
+    font-size: 200px;
+    right: -20px; top: -40px;
+    opacity: 0.03;
+    line-height: 1;
+  }
+  .conclusion h2 {
+    font-size: 26px;
+    margin-bottom: 16px;
+    background: linear-gradient(90deg, var(--accent), var(--red));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .conclusion p { color: var(--text-muted); font-size: 14px; line-height: 1.8; margin-bottom: 12px; }
+  .conclusion ul { color: var(--text-muted); font-size: 14px; line-height: 1.8; padding-left: 20px; }
+  .conclusion li { margin-bottom: 6px; }
+  .conclusion strong { color: var(--text); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 0 0 56px; }
+
+  /* FADE IN */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section { animation: fadeUp 0.5s ease both; }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+  .risk-high { color: var(--red); }
+  .risk-med { color: var(--accent); }
+  .risk-low { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-badge">Kiểm Toán Nội Bộ · Tháng 5/2026</div>
+    <h1>Báo Cáo Phát Hiện<br><em>Giao Dịch Bất Thường</em><br>Sổ Cái Tài Chính</h1>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Dữ liệu</span>
+        <span class="meta-value">financial_anomaly_data.csv</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Kỳ phân tích</span>
+        <span class="meta-value">01/01/2023 – 31/05/2023</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Phương pháp</span>
+        <span class="meta-value">IQR · Z-Score · High-Frequency · Duplicate</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Ngày tạo báo cáo</span>
+        <span class="meta-value">11/05/2026</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: KPI -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Tổng Quan Phát Hiện</h2>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card yellow">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-value">216,960</div>
+        <div class="kpi-label">Tổng giao dịch phân tích</div>
+        <div class="kpi-sub">15 tài khoản · 5 địa điểm · 10 đối tác</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-icon">🚨</div>
+        <div class="kpi-value">3,299</div>
+        <div class="kpi-label">Giao dịch bất thường</div>
+        <div class="kpi-sub">Chiếm 1.52% tổng giao dịch</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-value">3,288</div>
+        <div class="kpi-label">Giao dịch tần suất cao</div>
+        <div class="kpi-sub">Vượt ngưỡng 9.7 giao dịch/giờ</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-icon">💸</div>
+        <div class="kpi-value">11</div>
+        <div class="kpi-label">Bất thường Z-Score</div>
+        <div class="kpi-sub">|Z| > 3, ngoài phân phối chuẩn</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-value">7</div>
+        <div class="kpi-label">Bất thường IQR</div>
+        <div class="kpi-sub">Vượt ngưỡng Q3 + 3×IQR = 225,138</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: CHARTS ROW 1 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Phân Tích Xu Hướng & Phân Bố</h2>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card wide">
+        <div class="chart-title">Xu hướng bất thường theo tháng (số lượng & tỷ lệ)</div>
+        <div class="chart-wrap tall">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Phân bố theo loại giao dịch</div>
+        <div class="chart-wrap">
+          <canvas id="typeChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Phân bố theo địa điểm</div>
+        <div class="chart-wrap">
+          <canvas id="locationChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Phương thức phát hiện bất thường</div>
+        <div class="chart-wrap">
+          <canvas id="methodChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Bất thường theo đối tác (Merchant)</div>
+        <div class="chart-wrap">
+          <canvas id="merchantChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: ACCOUNT RISK -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Đánh Giá Rủi Ro Theo Tài Khoản</h2>
+    </div>
+
+    <div class="chart-grid" style="margin-bottom: 20px;">
+      <div class="chart-card wide">
+        <div class="chart-title">Tỷ lệ giao dịch bất thường theo từng tài khoản (%)</div>
+        <div class="chart-wrap tall">
+          <canvas id="accountChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tài khoản</th>
+            <th>Tổng GD</th>
+            <th>GD Bất thường</th>
+            <th>Tỷ lệ rủi ro</th>
+            <th>Mức độ rủi ro</th>
+            <th>Giá trị max (VND)</th>
+            <th>Mức cảnh báo</th>
+          </tr>
+        </thead>
+        <tbody id="accountTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 4: TOP TRANSACTIONS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Top 10 Giao Dịch Bất Thường Lớn Nhất</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Thời gian</th>
+            <th>Mã GD</th>
+            <th>Tài khoản</th>
+            <th>Số tiền</th>
+            <th>Đối tác</th>
+            <th>Loại GD</th>
+            <th>Địa điểm</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--red)">1</strong></td>
+            <td>03/01/2023 06:15</td>
+            <td class="txn-id">TXN1049</td>
+            <td class="account-id">ACC14</td>
+            <td class="amount-high">978,942.26</td>
+            <td><span class="badge badge-yellow">MerchantJ</span></td>
+            <td><span class="badge badge-teal">Transfer</span></td>
+            <td>New York</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--red)">2</strong></td>
+            <td>01/02/2023 15:40</td>
+            <td class="txn-id">TXN190</td>
+            <td class="account-id">ACC5</td>
+            <td class="amount-high">873,004.79</td>
+            <td><span class="badge badge-yellow">MerchantI</span></td>
+            <td><span class="badge badge-red">Withdrawal</span></td>
+            <td>Los Angeles</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--red)">3</strong></td>
+            <td>03/01/2023 17:28</td>
+            <td class="txn-id">TXN827</td>
+            <td class="account-id">ACC12</td>
+            <td class="amount-high">712,076.97</td>
+            <td><span class="badge badge-yellow">MerchantA</span></td>
+            <td><span class="badge badge-red">Withdrawal</span></td>
+            <td>Tokyo</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>29/05/2023 13:40</td>
+            <td class="txn-id">TXN1249</td>
+            <td class="account-id">ACC5</td>
+            <td class="amount-high">689,504.90</td>
+            <td><span class="badge badge-yellow">MerchantI</span></td>
+            <td><span class="badge badge-purple">Purchase</span></td>
+            <td>San Francisco</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>28/05/2023 12:39</td>
+            <td class="txn-id">TXN1359</td>
+            <td class="account-id">ACC8</td>
+            <td class="amount-high">616,155.70</td>
+            <td><span class="badge badge-yellow">MerchantC</span></td>
+            <td><span class="badge badge-purple">Purchase</span></td>
+            <td>New York</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>03/01/2023 17:33</td>
+            <td class="txn-id">TXN1690</td>
+            <td class="account-id">ACC8</td>
+            <td class="amount-high">489,492.30</td>
+            <td><span class="badge badge-yellow">MerchantF</span></td>
+            <td><span class="badge badge-purple">Purchase</span></td>
+            <td>Tokyo</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td>04/01/2023 05:54</td>
+            <td class="txn-id">TXN667</td>
+            <td class="account-id">ACC3</td>
+            <td class="amount-high">272,990.11</td>
+            <td><span class="badge badge-yellow">MerchantE</span></td>
+            <td><span class="badge badge-teal">Transfer</span></td>
+            <td>Los Angeles</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td>28/05/2023 09:13</td>
+            <td class="txn-id">TXN141</td>
+            <td class="account-id">ACC4</td>
+            <td class="amount-high">223,542.64</td>
+            <td><span class="badge badge-yellow">MerchantG</span></td>
+            <td><span class="badge badge-red">Withdrawal</span></td>
+            <td>San Francisco</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td>28/05/2023 11:06</td>
+            <td class="txn-id">TXN543</td>
+            <td class="account-id">ACC2</td>
+            <td class="amount-high">191,561.95</td>
+            <td><span class="badge badge-yellow">MerchantJ</span></td>
+            <td><span class="badge badge-purple">Purchase</span></td>
+            <td>San Francisco</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td>04/01/2023 05:08</td>
+            <td class="txn-id">TXN625</td>
+            <td class="account-id">ACC1</td>
+            <td class="amount-high">187,344.37</td>
+            <td><span class="badge badge-yellow">MerchantD</span></td>
+            <td><span class="badge badge-purple">Purchase</span></td>
+            <td>San Francisco</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 5: INSIGHTS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Phân Tích Chuyên Sâu & Điểm Đáng Chú Ý</h2>
+    </div>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-icon">📈</div>
+        <div>
+          <div class="insight-title">Xu hướng tăng tháng 4 & 5/2023</div>
+          <div class="insight-text">Tháng 4 ghi nhận 664 giao dịch bất thường (tỷ lệ 1.54%) và tháng 5 đạt đỉnh 798 giao dịch (1.79%) — tăng 29% so với tháng 1. Đây là dấu hiệu cần điều tra nguyên nhân gia tăng đột biến cuối kỳ.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🏦</div>
+        <div>
+          <div class="insight-title">ACC14 dẫn đầu về giá trị tuyệt đối</div>
+          <div class="insight-text">ACC14 có giao dịch cao nhất toàn hệ thống: 978,942.26 — gấp ~19.5 lần giá trị trung bình (50,090). Đây là giao dịch chuyển khoản (Transfer) đến New York qua MerchantJ vào sáng sớm 6:15.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">⏰</div>
+        <div>
+          <div class="insight-title">Tần suất giao dịch bất thường là nguyên nhân chính</div>
+          <div class="insight-text">99.7% bất thường đến từ tần suất cao (>9.7 GD/giờ), không phải giá trị lớn. Điều này gợi ý hành vi giao dịch phân mảnh (structuring) hoặc lỗi hệ thống xử lý tự động.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🌍</div>
+        <div>
+          <div class="insight-title">London dẫn đầu về số bất thường địa lý</div>
+          <div class="insight-text">London có 681 giao dịch bất thường, nhỉnh hơn các địa điểm còn lại (Los Angeles: 675, San Francisco: 670, Tokyo: 646, New York: 627). Sự phân bố gần đều cho thấy rủi ro mang tính hệ thống toàn cầu.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🏪</div>
+        <div>
+          <div class="insight-title">MerchantD nổi bật với số bất thường cao nhất</div>
+          <div class="insight-text">MerchantD xuất hiện trong 365 giao dịch bất thường, nhiều hơn MerchantB (299 GD) tới 22%. Cần rà soát lại hợp đồng và lịch sử giao dịch với đối tác này.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🔄</div>
+        <div>
+          <div class="insight-title">Transfer > Withdrawal > Purchase về rủi ro</div>
+          <div class="insight-text">Giao dịch chuyển khoản (Transfer: 1,149) chiếm tỷ lệ bất thường cao nhất, vượt Withdrawal (1,113) và Purchase (1,037), cho thấy cần kiểm soát chặt hơn quy trình phê duyệt chuyển tiền.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: CONCLUSION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Kết Luận & Khuyến Nghị</h2>
+    </div>
+    <div class="conclusion">
+      <h2>⚖️ Đánh Giá Tổng Thể Rủi Ro</h2>
+      <p>Sau khi phân tích <strong>216,960 giao dịch sổ cái</strong> trong giai đoạn từ tháng 1 đến tháng 5 năm 2023, hệ thống phát hiện <strong>3,299 giao dịch bất thường (1.52%)</strong> thông qua 4 phương pháp độc lập. Mức rủi ro tổng thể được đánh giá là <span class="risk-high"><strong>TRUNG BÌNH – CAO</strong></span>, đặc biệt ở cuối kỳ phân tích.</p>
+
+      <p><strong>Phát hiện trọng yếu:</strong></p>
+      <ul>
+        <li>🔴 <strong>Giao dịch giá trị cực cao:</strong> 11 giao dịch vượt 3 độ lệch chuẩn (Z>3), 7 giao dịch vượt ngưỡng IQR (>225,138 đơn vị). Giao dịch lớn nhất đạt 978,942.26 — cần xác minh phê duyệt ngay.</li>
+        <li>🟡 <strong>Tần suất giao dịch bất thường:</strong> 3,288 trường hợp vượt ngưỡng 9.7 GD/giờ — có thể là dấu hiệu giao dịch tự động trái phép hoặc phân mảnh tránh kiểm soát (structuring).</li>
+        <li>🟠 <strong>Xu hướng tăng đáng lo ngại:</strong> Tháng 5/2023 có 798 bất thường, cao nhất trong 5 tháng, tăng 30% so với tháng 1. Cần điều tra nguyên nhân ngay trước khi đóng sổ kỳ tiếp theo.</li>
+        <li>🔵 <strong>ACC15 và ACC3:</strong> Hai tài khoản có tỷ lệ bất thường cao nhất (>1.94% và >1.77%) — ưu tiên audit sâu hơn cho hai tài khoản này.</li>
+      </ul>
+
+      <p style="margin-top: 16px;"><strong>Khuyến nghị hành động:</strong></p>
+      <ul>
+        <li>✅ Rà soát và xác minh toàn bộ 7 giao dịch IQR và 11 giao dịch Z-Score với ban lãnh đạo liên quan.</li>
+        <li>✅ Thiết lập ngưỡng cảnh báo tần suất tự động (&lt;10 GD/giờ/tài khoản) trong hệ thống giám sát giao dịch.</li>
+        <li>✅ Audit đặc biệt ACC14, ACC5, ACC12 do có các giao dịch giá trị cực cao và tỷ lệ bất thường đáng lo.</li>
+        <li>✅ Điều tra quan hệ với MerchantD và MerchantI — hai đối tác có tần suất bất thường cao nhất.</li>
+        <li>✅ Xem xét tăng cường kiểm soát giao dịch Transfer, đặc biệt vào khung giờ sáng sớm (5–7h).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Báo cáo được tạo tự động bằng phân tích thống kê IQR, Z-Score, High-Frequency Detection và Duplicate Analysis.<br>
+    © 2026 Kiểm Toán Nội Bộ · Dữ liệu: financial_anomaly_data.csv · 216,960 giao dịch đã phân tích
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+const ACCENT = '#f5a623';
+const RED = '#f25c7e';
+const TEAL = '#3ecfcf';
+const PURPLE = '#8b5cf6';
+const GREEN = '#22d3a0';
+const MUTED = '#7a7a9a';
+const BORDER = '#2a2a3a';
+const TEXT = '#e8e8f0';
+
+Chart.defaults.color = MUTED;
+Chart.defaults.borderColor = BORDER;
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+// Monthly Chart
+const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+new Chart(monthlyCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Tháng 1/2023', 'Tháng 2/2023', 'Tháng 3/2023', 'Tháng 4/2023', 'Tháng 5/2023'],
+    datasets: [
+      {
+        label: 'Giao dịch bất thường',
+        data: [613, 609, 615, 664, 798],
+        backgroundColor: 'rgba(242,92,126,0.5)',
+        borderColor: RED,
+        borderWidth: 1.5,
+        borderRadius: 4,
+        order: 2,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Tỷ lệ (%)',
+        data: [1.39, 1.51, 1.38, 1.54, 1.79],
+        type: 'line',
+        borderColor: ACCENT,
+        backgroundColor: 'rgba(245,166,35,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: ACCENT,
+        pointRadius: 5,
+        tension: 0.4,
+        fill: true,
+        order: 1,
+        yAxisID: 'y1',
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: TEXT, padding: 16, font: { size: 12 } } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: MUTED } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: MUTED }, title: { display: true, text: 'Số lượng GD', color: MUTED } },
+      y1: { position: 'right', grid: { display: false }, ticks: { color: ACCENT, callback: v => v.toFixed(2)+'%' }, title: { display: true, text: 'Tỷ lệ %', color: ACCENT } }
+    }
+  }
+});
+
+// Type Chart
+const typeCtx = document.getElementById('typeChart').getContext('2d');
+new Chart(typeCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Transfer', 'Withdrawal', 'Purchase'],
+    datasets: [{
+      data: [1149, 1113, 1037],
+      backgroundColor: [TEAL, RED, PURPLE],
+      borderColor: '#111119',
+      borderWidth: 3,
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: TEXT, padding: 12, font: { size: 12 } } }
+    }
+  }
+});
+
+// Location Chart
+const locCtx = document.getElementById('locationChart').getContext('2d');
+new Chart(locCtx, {
+  type: 'bar',
+  data: {
+    labels: ['London', 'Los Angeles', 'San Fran.', 'Tokyo', 'New York'],
+    datasets: [{
+      data: [681, 675, 670, 646, 627],
+      backgroundColor: ['rgba(245,166,35,0.7)','rgba(245,166,35,0.55)','rgba(245,166,35,0.4)','rgba(245,166,35,0.28)','rgba(245,166,35,0.18)'],
+      borderColor: ACCENT,
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: MUTED } },
+      y: { grid: { display: false }, ticks: { color: TEXT } }
+    }
+  }
+});
+
+// Method Chart
+const methodCtx = document.getElementById('methodChart').getContext('2d');
+new Chart(methodCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Tần suất cao', 'Z-Score', 'IQR'],
+    datasets: [{
+      data: [3288, 11, 7],
+      backgroundColor: [RED, PURPLE, ACCENT],
+      borderColor: '#111119',
+      borderWidth: 3,
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: TEXT, padding: 12, font: { size: 12 } } }
+    }
+  }
+});
+
+// Merchant Chart
+const merchantCtx = document.getElementById('merchantChart').getContext('2d');
+new Chart(merchantCtx, {
+  type: 'bar',
+  data: {
+    labels: ['D','I','E','G','H','F','A','C','J','B'],
+    datasets: [{
+      data: [365,353,334,332,328,327,323,320,318,299],
+      backgroundColor: labels => {
+        const v = [365,353,334,332,328,327,323,320,318,299];
+        return v.map((d,i) => i===0 ? ACCENT : i===1 ? 'rgba(245,166,35,0.65)' : 'rgba(245,166,35,0.35)');
+      },
+      borderRadius: 4,
+      borderColor: 'transparent',
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: TEXT, callback: (v, i) => 'M' + ['D','I','E','G','H','F','A','C','J','B'][i] } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Account Chart
+const accCtx = document.getElementById('accountChart').getContext('2d');
+const accData = [
+  {id:'ACC15',rate:1.94},
+  {id:'ACC3',rate:1.77},
+  {id:'ACC13',rate:1.74},
+  {id:'ACC6',rate:1.67},
+  {id:'ACC11',rate:1.65},
+  {id:'ACC9',rate:1.61},
+  {id:'ACC14',rate:1.56},
+  {id:'ACC12',rate:1.55},
+  {id:'ACC10',rate:1.44},
+  {id:'ACC1',rate:1.44},
+  {id:'ACC2',rate:1.42},
+  {id:'ACC4',rate:1.34},
+  {id:'ACC8',rate:1.26},
+  {id:'ACC7',rate:1.21},
+  {id:'ACC5',rate:1.20},
+];
+new Chart(accCtx, {
+  type: 'bar',
+  data: {
+    labels: accData.map(d => d.id),
+    datasets: [{
+      data: accData.map(d => d.rate),
+      backgroundColor: accData.map(d => d.rate > 1.8 ? 'rgba(242,92,126,0.75)' : d.rate > 1.6 ? 'rgba(245,166,35,0.65)' : 'rgba(62,207,207,0.4)'),
+      borderRadius: 4,
+      borderColor: 'transparent',
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.raw.toFixed(3) + '%' } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: TEXT } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: MUTED, callback: v => v+'%' }, min: 1.0, max: 2.1 }
+    }
+  }
+});
+
+// Account Table
+const accountRows = [
+  {id:'ACC15',total:14701,anom:286,rate:1.94,max:'99,992.28',risk:'Cao'},
+  {id:'ACC3',total:14285,anom:253,rate:1.77,max:'272,990.11',risk:'Cao'},
+  {id:'ACC13',total:14421,anom:251,rate:1.74,max:'99,996.00',risk:'Cao'},
+  {id:'ACC6',total:14352,anom:240,rate:1.67,max:'99,998.69',risk:'Trung bình-Cao'},
+  {id:'ACC11',total:14446,anom:238,rate:1.65,max:'151,020.55',risk:'Trung bình-Cao'},
+  {id:'ACC9',total:14527,anom:234,rate:1.61,max:'99,978.95',risk:'Trung bình-Cao'},
+  {id:'ACC14',total:14458,anom:226,rate:1.56,max:'978,942.26',risk:'Trung bình'},
+  {id:'ACC12',total:14421,anom:223,rate:1.55,max:'712,076.97',risk:'Trung bình'},
+  {id:'ACC10',total:14362,anom:207,rate:1.44,max:'99,986.15',risk:'Trung bình'},
+  {id:'ACC1',total:14365,anom:207,rate:1.44,max:'187,344.37',risk:'Trung bình'},
+  {id:'ACC2',total:14553,anom:206,rate:1.42,max:'191,561.95',risk:'Trung bình'},
+  {id:'ACC4',total:14456,anom:193,rate:1.34,max:'223,542.64',risk:'Thấp'},
+  {id:'ACC8',total:14402,anom:182,rate:1.26,max:'616,155.70',risk:'Thấp'},
+  {id:'ACC7',total:14581,anom:177,rate:1.21,max:'131,821.68',risk:'Thấp'},
+  {id:'ACC5',total:14630,anom:176,rate:1.20,max:'873,004.79',risk:'Thấp'},
+];
+const tbody = document.getElementById('accountTableBody');
+accountRows.forEach(r => {
+  const riskClass = r.risk.includes('Cao') ? (r.risk==='Cao'?'badge-red':'badge-yellow') : r.risk==='Thấp'?'badge-green':'badge-teal';
+  const alertClass = r.rate > 1.8 ? 'risk-high' : r.rate > 1.6 ? 'risk-med' : 'risk-low';
+  const alertText = r.rate > 1.8 ? '🔴 Theo dõi ngay' : r.rate > 1.6 ? '🟡 Cảnh báo' : '🟢 Bình thường';
+  const barPct = ((r.rate - 1.2) / (1.94 - 1.2) * 100).toFixed(1);
+  const barColor = r.rate > 1.8 ? RED : r.rate > 1.6 ? ACCENT : TEAL;
+  tbody.innerHTML += `
+    <tr>
+      <td class="account-id">${r.id}</td>
+      <td>${r.total.toLocaleString()}</td>
+      <td><strong>${r.anom}</strong></td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:${barPct}%;background:${barColor}"></div></div>
+          <span class="risk-pct" style="color:${barColor}">${r.rate.toFixed(2)}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${riskClass}">${r.risk}</span></td>
+      <td style="font-family:'Syne',sans-serif;font-size:12px">${r.max}</td>
+      <td class="${alertClass}">${alertText}</td>
+    </tr>
+  `;
+});
+</script>
+</body>
+</html>

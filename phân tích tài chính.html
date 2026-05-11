@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('data:text/css,');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #09090f;
+  color: #e8e8f0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 14mm 14mm 14mm;
+  background: #09090f;
+  page-break-after: always;
+}
+.page:last-child { page-break-after: auto; }
+
+/* HEADER */
+.header { padding-bottom: 14px; border-bottom: 2px solid #2a2a3a; margin-bottom: 20px; }
+.badge {
+  display: inline-block;
+  background: rgba(245,166,35,0.15);
+  border: 1px solid rgba(245,166,35,0.4);
+  color: #f5a623;
+  font-size: 10px; font-weight: bold;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 3px;
+  margin-bottom: 10px;
+}
+h1 { font-size: 28px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 8px; color: #e8e8f0; }
+h1 span { color: #f5a623; }
+.header-meta { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 12px; }
+.meta-item { display: flex; flex-direction: column; gap: 1px; }
+.meta-label { font-size: 9px; color: #7a7a9a; text-transform: uppercase; letter-spacing: 0.1em; }
+.meta-value { font-size: 11px; font-weight: bold; color: #e8e8f0; }
+
+/* SECTION */
+.section { margin-bottom: 22px; }
+.sec-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.sec-num {
+  font-size: 10px; font-weight: 800;
+  color: #f5a623;
+  background: rgba(245,166,35,0.1);
+  border: 1px solid rgba(245,166,35,0.25);
+  padding: 3px 8px; border-radius: 3px;
+  letter-spacing: 0.12em;
+}
+h2 { font-size: 16px; font-weight: 800; color: #e8e8f0; letter-spacing: -0.01em; }
+h3 { font-size: 11px; font-weight: 700; color: #7a7a9a; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px; }
+.kpi-card {
+  background: #111119;
+  border: 1px solid #2a2a3a;
+  border-radius: 8px;
+  padding: 12px 14px;
+  border-top: 3px solid transparent;
+}
+.kpi-card.c1 { border-top-color: #f5a623; }
+.kpi-card.c2 { border-top-color: #f25c7e; }
+.kpi-card.c3 { border-top-color: #3ecfcf; }
+.kpi-card.c4 { border-top-color: #8b5cf6; }
+.kpi-card.c5 { border-top-color: #22d3a0; }
+.kpi-icon { font-size: 16px; margin-bottom: 6px; }
+.kpi-value { font-size: 20px; font-weight: 900; line-height: 1.1; margin-bottom: 4px; }
+.kpi-card.c1 .kpi-value { color: #f5a623; }
+.kpi-card.c2 .kpi-value { color: #f25c7e; }
+.kpi-card.c3 .kpi-value { color: #3ecfcf; }
+.kpi-card.c4 .kpi-value { color: #8b5cf6; }
+.kpi-card.c5 .kpi-value { color: #22d3a0; }
+.kpi-label { font-size: 10px; color: #7a7a9a; }
+.kpi-sub { font-size: 9px; color: #555570; margin-top: 6px; padding-top: 6px; border-top: 1px solid #2a2a3a; }
+
+/* CHART AREA */
+.chart-row { display: flex; gap: 14px; margin-bottom: 14px; }
+.chart-box {
+  background: #111119;
+  border: 1px solid #2a2a3a;
+  border-radius: 8px;
+  padding: 14px 16px;
+  flex: 1;
+}
+.chart-box.wide { flex: 2; }
+.chart-title {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: #7a7a9a; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.chart-title::before {
+  content: ''; display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%; background: #f5a623; flex-shrink: 0;
+}
+
+/* TABLE */
+.table-wrap { border-radius: 8px; border: 1px solid #2a2a3a; overflow: hidden; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+thead tr { background: #18181f; }
+thead th {
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 9px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #7a7a9a; border-bottom: 1px solid #2a2a3a;
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
+tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 8px 12px; }
+.badge-sm {
+  display: inline-block;
+  padding: 2px 7px; border-radius: 3px;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.04em;
+}
+.b-red { background: rgba(242,92,126,0.15); color: #f25c7e; border: 1px solid rgba(242,92,126,0.2); }
+.b-yellow { background: rgba(245,166,35,0.15); color: #f5a623; border: 1px solid rgba(245,166,35,0.2); }
+.b-teal { background: rgba(62,207,207,0.12); color: #3ecfcf; border: 1px solid rgba(62,207,207,0.2); }
+.b-green { background: rgba(34,211,160,0.12); color: #22d3a0; border: 1px solid rgba(34,211,160,0.2); }
+.b-purple { background: rgba(139,92,246,0.12); color: #8b5cf6; border: 1px solid rgba(139,92,246,0.2); }
+.acc { font-size: 11px; font-weight: 700; color: #3ecfcf; }
+.txn { font-family: monospace; font-size: 10px; color: #7a7a9a; }
+.amt { color: #f25c7e; font-weight: 700; }
+
+/* RISK BAR */
+.rbar { display: flex; align-items: center; gap: 8px; }
+.rbar-bg { flex: 1; height: 5px; background: #2a2a3a; border-radius: 3px; overflow: hidden; }
+.rbar-fill { height: 100%; border-radius: 3px; }
+.rpct { font-size: 11px; font-weight: 700; min-width: 38px; text-align: right; }
+
+/* INSIGHTS */
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.insight-card {
+  background: #111119;
+  border: 1px solid #2a2a3a;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex; gap: 10px;
+}
+.i-icon { font-size: 20px; flex-shrink: 0; }
+.i-title { font-size: 12px; font-weight: 800; margin-bottom: 4px; color: #e8e8f0; }
+.i-text { font-size: 11px; color: #7a7a9a; line-height: 1.5; }
+
+/* CONCLUSION */
+.conclusion {
+  background: linear-gradient(135deg, rgba(245,166,35,0.06), rgba(232,65,106,0.06));
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 10px;
+  padding: 22px 26px;
+}
+.conclusion h2 { color: #f5a623; font-size: 17px; margin-bottom: 12px; }
+.conclusion p { color: #9a9ab8; font-size: 12px; line-height: 1.7; margin-bottom: 10px; }
+.conclusion ul { color: #9a9ab8; font-size: 12px; line-height: 1.7; padding-left: 18px; }
+.conclusion li { margin-bottom: 5px; }
+.conclusion strong { color: #e8e8f0; }
+
+.footer-note {
+  text-align: center; font-size: 9px; color: #555570;
+  padding-top: 14px; margin-top: 14px;
+  border-top: 1px solid #2a2a3a;
+}
+
+/* SVG bar helpers */
+svg text { font-family: Arial, Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE 1 ===== -->
+<div class="page">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="badge">◆ Kiểm Toán Nội Bộ · Tháng 5/2026</div>
+  <h1>Báo Cáo Phát Hiện<br><span>Giao Dịch Bất Thường</span> – Sổ Cái</h1>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Dữ liệu</span><span class="meta-value">financial_anomaly_data.csv</span></div>
+    <div class="meta-item"><span class="meta-label">Kỳ phân tích</span><span class="meta-value">01/01/2023 – 31/05/2023</span></div>
+    <div class="meta-item"><span class="meta-label">Phương pháp</span><span class="meta-value">IQR · Z-Score · High-Frequency · Duplicate</span></div>
+    <div class="meta-item"><span class="meta-label">Ngày tạo</span><span class="meta-value">11/05/2026</span></div>
+  </div>
+</div>
+
+<!-- SECTION 1: KPIs -->
+<div class="section">
+  <div class="sec-header"><span class="sec-num">01</span><h2>Tổng Quan Phát Hiện</h2></div>
+  <div class="kpi-grid">
+    <div class="kpi-card c1">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-value">216,960</div>
+      <div class="kpi-label">Tổng giao dịch phân tích</div>
+      <div class="kpi-sub">15 tài khoản · 5 địa điểm · 10 đối tác</div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-icon">🚨</div>
+      <div class="kpi-value">3,299</div>
+      <div class="kpi-label">Giao dịch bất thường</div>
+      <div class="kpi-sub">Chiếm 1.52% tổng giao dịch</div>
+    </div>
+    <div class="kpi-card c3">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-value">3,288</div>
+      <div class="kpi-label">Tần suất cao bất thường</div>
+      <div class="kpi-sub">Ngưỡng: &gt;9.7 GD/giờ</div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-icon">📐</div>
+      <div class="kpi-value">11</div>
+      <div class="kpi-label">Bất thường Z-Score</div>
+      <div class="kpi-sub">|Z| &gt; 3 sigma</div>
+    </div>
+    <div class="kpi-card c5">
+      <div class="kpi-icon">📏</div>
+      <div class="kpi-value">7</div>
+      <div class="kpi-label">Bất thường IQR</div>
+      <div class="kpi-sub">Ngưỡng: &gt; 225,138</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: CHARTS -->
+<div class="section">
+  <div class="sec-header"><span class="sec-num">02</span><h2>Phân Tích Xu Hướng & Phân Bố</h2></div>
+
+  <!-- MONTHLY BAR CHART -->
+  <div class="chart-row">
+    <div class="chart-box wide">
+      <div class="chart-title">Xu hướng bất thường theo tháng (số lượng &amp; tỷ lệ %)</div>
+      <svg viewBox="0 0 520 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:160px;">
+        <!-- Grid lines -->
+        <line x1="60" y1="20" x2="510" y2="20" stroke="#2a2a3a" stroke-width="0.5"/>
+        <line x1="60" y1="55" x2="510" y2="55" stroke="#2a2a3a" stroke-width="0.5"/>
+        <line x1="60" y1="90" x2="510" y2="90" stroke="#2a2a3a" stroke-width="0.5"/>
+        <line x1="60" y1="125" x2="510" y2="125" stroke="#2a2a3a" stroke-width="0.5"/>
+        <!-- Y axis labels -->
+        <text x="55" y="23" fill="#7a7a9a" font-size="8" text-anchor="end">800</text>
+        <text x="55" y="58" fill="#7a7a9a" font-size="8" text-anchor="end">700</text>
+        <text x="55" y="93" fill="#7a7a9a" font-size="8" text-anchor="end">600</text>
+        <text x="55" y="128" fill="#7a7a9a" font-size="8" text-anchor="end">500</text>
+        <!-- Bars: scale 500-800 → y 125-20, so range=300px for 300 units; y = 125 - (v-500)/300*105 -->
+        <!-- T1: 613 → y = 125-(113/300)*105 = 125-39.6=85.4, h=39.6 -->
+        <rect x="80" y="85" width="52" height="40" fill="rgba(242,92,126,0.6)" rx="3"/>
+        <text x="106" y="82" fill="#f25c7e" font-size="9" text-anchor="middle" font-weight="bold">613</text>
+        <!-- T2: 609 → 125-(109/300)*105=125-38.2=86.8, h=38.2 -->
+        <rect x="170" y="87" width="52" height="38" fill="rgba(242,92,126,0.6)" rx="3"/>
+        <text x="196" y="84" fill="#f25c7e" font-size="9" text-anchor="middle" font-weight="bold">609</text>
+        <!-- T3: 615 → 125-(115/300)*105=125-40.25=84.75, h=40.25 -->
+        <rect x="260" y="85" width="52" height="40" fill="rgba(242,92,126,0.6)" rx="3"/>
+        <text x="286" y="82" fill="#f25c7e" font-size="9" text-anchor="middle" font-weight="bold">615</text>
+        <!-- T4: 664 → 125-(164/300)*105=125-57.4=67.6, h=57.4 -->
+        <rect x="350" y="67" width="52" height="58" fill="rgba(242,92,126,0.75)" rx="3"/>
+        <text x="376" y="64" fill="#f25c7e" font-size="9" text-anchor="middle" font-weight="bold">664</text>
+        <!-- T5: 798 → 125-(298/300)*105=125-104.3=20.7, h=104.3 -->
+        <rect x="440" y="21" width="52" height="104" fill="rgba(242,92,126,0.95)" rx="3"/>
+        <text x="466" y="18" fill="#f25c7e" font-size="9" text-anchor="middle" font-weight="bold">798</text>
+        <!-- X labels -->
+        <text x="106" y="140" fill="#7a7a9a" font-size="9" text-anchor="middle">Th.1/2023</text>
+        <text x="196" y="140" fill="#7a7a9a" font-size="9" text-anchor="middle">Th.2/2023</text>
+        <text x="286" y="140" fill="#7a7a9a" font-size="9" text-anchor="middle">Th.3/2023</text>
+        <text x="376" y="140" fill="#7a7a9a" font-size="9" text-anchor="middle">Th.4/2023</text>
+        <text x="466" y="140" fill="#7a7a9a" font-size="9" text-anchor="middle">Th.5/2023</text>
+        <!-- Trend line: rate 1.39,1.51,1.38,1.54,1.79 → scale 1.0-2.0, y = 125-(r-1.0)/1.0*105 -->
+        <!-- 1.39 → y=84.05; 1.51→y=72.45; 1.38→y=85.1; 1.54→y=69.3; 1.79→y=43.05 -->
+        <polyline points="106,84 196,72 286,85 376,69 466,43"
+          fill="none" stroke="#f5a623" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="106" cy="84" r="3.5" fill="#f5a623"/>
+        <circle cx="196" cy="72" r="3.5" fill="#f5a623"/>
+        <circle cx="286" cy="85" r="3.5" fill="#f5a623"/>
+        <circle cx="376" cy="69" r="3.5" fill="#f5a623"/>
+        <circle cx="466" cy="43" r="3.5" fill="#f5a623"/>
+        <!-- Rate labels -->
+        <text x="106" y="79" fill="#f5a623" font-size="8" text-anchor="middle">1.39%</text>
+        <text x="196" y="67" fill="#f5a623" font-size="8" text-anchor="middle">1.51%</text>
+        <text x="286" y="80" fill="#f5a623" font-size="8" text-anchor="middle">1.38%</text>
+        <text x="376" y="64" fill="#f5a623" font-size="8" text-anchor="middle">1.54%</text>
+        <text x="466" y="38" fill="#f5a623" font-size="8" text-anchor="middle">1.79%</text>
+        <!-- Legend -->
+        <rect x="62" y="150" width="10" height="8" fill="rgba(242,92,126,0.6)" rx="1"/>
+        <text x="75" y="158" fill="#7a7a9a" font-size="8">Số GD bất thường</text>
+        <line x1="200" y1="154" x2="215" y2="154" stroke="#f5a623" stroke-width="2"/>
+        <circle cx="207" cy="154" r="2.5" fill="#f5a623"/>
+        <text x="218" y="158" fill="#7a7a9a" font-size="8">Tỷ lệ (%)</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- PIE CHARTS ROW -->
+  <div class="chart-row">
+    <!-- Donut: Transaction type -->
+    <div class="chart-box">
+      <div class="chart-title">Phân bố theo loại giao dịch</div>
+      <svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:130px;">
+        <!-- Transfer: 1149/3299 = 34.8% → 125.3° -->
+        <!-- Withdrawal: 1113/3299 = 33.7% → 121.4° -->
+        <!-- Purchase: 1037/3299 = 31.4% → 113.2° -->
+        <!-- Using path arcs; center 80,65 r=45 -->
+        <!-- Transfer: 0 → 125.3° -->
+        <path d="M80,65 L80,20 A45,45 0 0,1 118.9,87.5 Z" fill="#3ecfcf" opacity="0.85"/>
+        <!-- Withdrawal: 125.3° → 246.7° -->
+        <path d="M80,65 L118.9,87.5 A45,45 0 0,1 41.1,87.5 Z" fill="#f25c7e" opacity="0.85"/>
+        <!-- Purchase: 246.7° → 360° -->
+        <path d="M80,65 L41.1,87.5 A45,45 0 0,1 80,20 Z" fill="#8b5cf6" opacity="0.85"/>
+        <!-- Center hole -->
+        <circle cx="80" cy="65" r="28" fill="#111119"/>
+        <text x="80" y="62" fill="#e8e8f0" font-size="11" text-anchor="middle" font-weight="bold">3,299</text>
+        <text x="80" y="73" fill="#7a7a9a" font-size="8" text-anchor="middle">giao dịch</text>
+        <!-- Legend -->
+        <rect x="140" y="30" width="8" height="8" fill="#3ecfcf" rx="1"/>
+        <text x="152" y="38" fill="#e8e8f0" font-size="9">Transfer</text>
+        <text x="152" y="48" fill="#7a7a9a" font-size="8">1,149 (34.8%)</text>
+        <rect x="140" y="58" width="8" height="8" fill="#f25c7e" rx="1"/>
+        <text x="152" y="66" fill="#e8e8f0" font-size="9">Withdrawal</text>
+        <text x="152" y="76" fill="#7a7a9a" font-size="8">1,113 (33.7%)</text>
+        <rect x="140" y="86" width="8" height="8" fill="#8b5cf6" rx="1"/>
+        <text x="152" y="94" fill="#e8e8f0" font-size="9">Purchase</text>
+        <text x="152" y="104" fill="#7a7a9a" font-size="8">1,037 (31.4%)</text>
+      </svg>
+    </div>
+
+    <!-- Donut: Detection method -->
+    <div class="chart-box">
+      <div class="chart-title">Phương pháp phát hiện</div>
+      <svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:130px;">
+        <!-- High-freq: 3288/3306 ≈ 99.5% → 358° arc -->
+        <path d="M80,65 L80,20 A45,45 0 1,1 79.2,20.0 Z" fill="#f25c7e" opacity="0.85"/>
+        <!-- Z-score: tiny slice -->
+        <path d="M80,65 L79.2,20 A45,45 0 0,1 80,20 Z" fill="#8b5cf6" opacity="0.85"/>
+        <circle cx="80" cy="65" r="28" fill="#111119"/>
+        <text x="80" y="62" fill="#e8e8f0" font-size="11" text-anchor="middle" font-weight="bold">99.7%</text>
+        <text x="80" y="73" fill="#7a7a9a" font-size="8" text-anchor="middle">tần suất cao</text>
+        <rect x="140" y="28" width="8" height="8" fill="#f25c7e" rx="1"/>
+        <text x="152" y="36" fill="#e8e8f0" font-size="9">Tần suất cao</text>
+        <text x="152" y="46" fill="#7a7a9a" font-size="8">3,288 (99.7%)</text>
+        <rect x="140" y="56" width="8" height="8" fill="#8b5cf6" rx="1"/>
+        <text x="152" y="64" fill="#e8e8f0" font-size="9">Z-Score</text>
+        <text x="152" y="74" fill="#7a7a9a" font-size="8">11 (0.33%)</text>
+        <rect x="140" y="84" width="8" height="8" fill="#f5a623" rx="1"/>
+        <text x="152" y="92" fill="#e8e8f0" font-size="9">IQR</text>
+        <text x="152" y="102" fill="#7a7a9a" font-size="8">7 (0.21%)</text>
+      </svg>
+    </div>
+
+    <!-- Location bar chart -->
+    <div class="chart-box">
+      <div class="chart-title">Bất thường theo địa điểm</div>
+      <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:130px;">
+        <!-- Max 681, scale: bar width = v/681 * 110 -->
+        <text x="5" y="24" fill="#e8e8f0" font-size="10">London</text>
+        <rect x="80" y="14" width="110" height="14" fill="rgba(245,166,35,0.7)" rx="2"/>
+        <text x="193" y="24" fill="#f5a623" font-size="9" font-weight="bold">681</text>
+
+        <text x="5" y="48" fill="#e8e8f0" font-size="10">Los Angeles</text>
+        <rect x="80" y="38" width="109" height="14" fill="rgba(245,166,35,0.55)" rx="2"/>
+        <text x="193" y="48" fill="#f5a623" font-size="9" font-weight="bold">675</text>
+
+        <text x="5" y="72" fill="#e8e8f0" font-size="10">San Fran.</text>
+        <rect x="80" y="62" width="108" height="14" fill="rgba(245,166,35,0.42)" rx="2"/>
+        <text x="193" y="72" fill="#f5a623" font-size="9" font-weight="bold">670</text>
+
+        <text x="5" y="96" fill="#e8e8f0" font-size="10">Tokyo</text>
+        <rect x="80" y="86" width="104" height="14" fill="rgba(245,166,35,0.28)" rx="2"/>
+        <text x="193" y="96" fill="#f5a623" font-size="9" font-weight="bold">646</text>
+
+        <text x="5" y="120" fill="#e8e8f0" font-size="10">New York</text>
+        <rect x="80" y="110" width="101" height="14" fill="rgba(245,166,35,0.16)" rx="2"/>
+        <text x="193" y="120" fill="#f5a623" font-size="9" font-weight="bold">627</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page 1 -->
+
+<!-- ===== PAGE 2 ===== -->
+<div class="page">
+
+<!-- SECTION 3: ACCOUNT RISK TABLE -->
+<div class="section">
+  <div class="sec-header"><span class="sec-num">03</span><h2>Đánh Giá Rủi Ro Theo Tài Khoản</h2></div>
+
+  <!-- Account bar chart -->
+  <div class="chart-box" style="margin-bottom:14px;">
+    <div class="chart-title">Tỷ lệ bất thường theo tài khoản (%) — Đỏ: Cao, Vàng: Trung bình, Xanh: Thấp</div>
+    <svg viewBox="0 0 600 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100px;">
+      <!-- Grid -->
+      <line x1="30" y1="10" x2="595" y2="10" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="30" y1="40" x2="595" y2="40" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="30" y1="70" x2="595" y2="70" stroke="#2a2a3a" stroke-width="0.5"/>
+      <text x="28" y="13" fill="#7a7a9a" font-size="7" text-anchor="end">2.0%</text>
+      <text x="28" y="43" fill="#7a7a9a" font-size="7" text-anchor="end">1.6%</text>
+      <text x="28" y="73" fill="#7a7a9a" font-size="7" text-anchor="end">1.2%</text>
+      <!-- Accounts: scale 1.0-2.1 → y 70-10 = 60px for 1.1 units. y = 70-(r-1.0)/1.1*60 -->
+      <!-- ACC15:1.94 → y=70-51.3=18.7, h=51.3 → RED -->
+      <rect x="35" y="19" width="25" height="51" fill="rgba(242,92,126,0.8)" rx="2"/>
+      <text x="47" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC15</text>
+      <!-- ACC3:1.77 → y=70-41.8=28.2, h=41.8 → RED -->
+      <rect x="72" y="28" width="25" height="42" fill="rgba(242,92,126,0.75)" rx="2"/>
+      <text x="84" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC3</text>
+      <!-- ACC13:1.74 → 70-40.4=29.6, h=40.4 RED -->
+      <rect x="109" y="30" width="25" height="40" fill="rgba(242,92,126,0.7)" rx="2"/>
+      <text x="121" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC13</text>
+      <!-- ACC6:1.67 → 70-36.5=33.5, h=36.5 YELLOW -->
+      <rect x="146" y="34" width="25" height="36" fill="rgba(245,166,35,0.75)" rx="2"/>
+      <text x="158" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC6</text>
+      <!-- ACC11:1.65 → 70-35.5=34.5, h=35.5 YELLOW -->
+      <rect x="183" y="35" width="25" height="35" fill="rgba(245,166,35,0.70)" rx="2"/>
+      <text x="195" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC11</text>
+      <!-- ACC9:1.61 → 70-33.3=36.7, h=33.3 YELLOW -->
+      <rect x="220" y="37" width="25" height="33" fill="rgba(245,166,35,0.65)" rx="2"/>
+      <text x="232" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC9</text>
+      <!-- ACC14:1.56 → 70-30.5=39.5, h=30.5 YELLOW -->
+      <rect x="257" y="40" width="25" height="30" fill="rgba(245,166,35,0.58)" rx="2"/>
+      <text x="269" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC14</text>
+      <!-- ACC12:1.55 → 70-30=40, h=30 YELLOW -->
+      <rect x="294" y="40" width="25" height="30" fill="rgba(245,166,35,0.52)" rx="2"/>
+      <text x="306" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC12</text>
+      <!-- ACC10:1.44 → 70-24=46, h=24 TEAL -->
+      <rect x="331" y="46" width="25" height="24" fill="rgba(62,207,207,0.55)" rx="2"/>
+      <text x="343" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC10</text>
+      <!-- ACC1:1.44 -->
+      <rect x="368" y="46" width="25" height="24" fill="rgba(62,207,207,0.52)" rx="2"/>
+      <text x="380" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC1</text>
+      <!-- ACC2:1.42 → 70-23=47 -->
+      <rect x="405" y="47" width="25" height="23" fill="rgba(62,207,207,0.48)" rx="2"/>
+      <text x="417" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC2</text>
+      <!-- ACC4:1.34 → 70-18.5=51.5 -->
+      <rect x="442" y="52" width="25" height="18" fill="rgba(62,207,207,0.42)" rx="2"/>
+      <text x="454" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC4</text>
+      <!-- ACC8:1.26 → 70-14.2=55.8 -->
+      <rect x="479" y="56" width="25" height="14" fill="rgba(62,207,207,0.35)" rx="2"/>
+      <text x="491" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC8</text>
+      <!-- ACC7:1.21 -->
+      <rect x="516" y="59" width="25" height="11" fill="rgba(62,207,207,0.28)" rx="2"/>
+      <text x="528" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC7</text>
+      <!-- ACC5:1.20 -->
+      <rect x="553" y="59" width="25" height="11" fill="rgba(62,207,207,0.22)" rx="2"/>
+      <text x="565" y="86" fill="#7a7a9a" font-size="6.5" text-anchor="middle">ACC5</text>
+    </svg>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Tài khoản</th><th>Tổng GD</th><th>GD Bất thường</th><th>Tỷ lệ</th><th>Mức rủi ro</th><th>Giá trị max</th><th>Cảnh báo</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="acc">ACC15</td><td>14,701</td><td><strong>286</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:95%;background:#f25c7e"></div></div><span class="rpct" style="color:#f25c7e">1.94%</span></div>
+        </td><td><span class="badge-sm b-red">Cao</span></td><td>99,992.28</td><td style="color:#f25c7e">🔴 Theo dõi ngay</td></tr>
+        <tr><td class="acc">ACC3</td><td>14,285</td><td><strong>253</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:87%;background:#f25c7e"></div></div><span class="rpct" style="color:#f25c7e">1.77%</span></div>
+        </td><td><span class="badge-sm b-red">Cao</span></td><td>272,990.11</td><td style="color:#f25c7e">🔴 Theo dõi ngay</td></tr>
+        <tr><td class="acc">ACC13</td><td>14,421</td><td><strong>251</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:85%;background:#f25c7e"></div></div><span class="rpct" style="color:#f25c7e">1.74%</span></div>
+        </td><td><span class="badge-sm b-red">Cao</span></td><td>99,996.00</td><td style="color:#f25c7e">🔴 Theo dõi ngay</td></tr>
+        <tr><td class="acc">ACC6</td><td>14,352</td><td><strong>240</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:75%;background:#f5a623"></div></div><span class="rpct" style="color:#f5a623">1.67%</span></div>
+        </td><td><span class="badge-sm b-yellow">TB-Cao</span></td><td>99,998.69</td><td style="color:#f5a623">🟡 Cảnh báo</td></tr>
+        <tr><td class="acc">ACC11</td><td>14,446</td><td><strong>238</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:73%;background:#f5a623"></div></div><span class="rpct" style="color:#f5a623">1.65%</span></div>
+        </td><td><span class="badge-sm b-yellow">TB-Cao</span></td><td>151,020.55</td><td style="color:#f5a623">🟡 Cảnh báo</td></tr>
+        <tr><td class="acc">ACC9</td><td>14,527</td><td><strong>234</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:68%;background:#f5a623"></div></div><span class="rpct" style="color:#f5a623">1.61%</span></div>
+        </td><td><span class="badge-sm b-yellow">TB-Cao</span></td><td>99,978.95</td><td style="color:#f5a623">🟡 Cảnh báo</td></tr>
+        <tr><td class="acc">ACC14</td><td>14,458</td><td><strong>226</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:61%;background:#f5a623"></div></div><span class="rpct" style="color:#f5a623">1.56%</span></div>
+        </td><td><span class="badge-sm b-yellow">Trung bình</span></td><td>978,942.26</td><td style="color:#f5a623">🟡 Cảnh báo</td></tr>
+        <tr><td class="acc">ACC12</td><td>14,421</td><td><strong>223</strong></td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:59%;background:#f5a623"></div></div><span class="rpct" style="color:#f5a623">1.55%</span></div>
+        </td><td><span class="badge-sm b-yellow">Trung bình</span></td><td>712,076.97</td><td style="color:#f5a623">🟡 Cảnh báo</td></tr>
+        <tr><td class="acc">ACC10</td><td>14,362</td><td>207</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:42%;background:#3ecfcf"></div></div><span class="rpct" style="color:#3ecfcf">1.44%</span></div>
+        </td><td><span class="badge-sm b-teal">Trung bình</span></td><td>99,986.15</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+        <tr><td class="acc">ACC1</td><td>14,365</td><td>207</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:42%;background:#3ecfcf"></div></div><span class="rpct" style="color:#3ecfcf">1.44%</span></div>
+        </td><td><span class="badge-sm b-teal">Trung bình</span></td><td>187,344.37</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+        <tr><td class="acc">ACC2</td><td>14,553</td><td>206</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:40%;background:#3ecfcf"></div></div><span class="rpct" style="color:#3ecfcf">1.42%</span></div>
+        </td><td><span class="badge-sm b-teal">Trung bình</span></td><td>191,561.95</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+        <tr><td class="acc">ACC4</td><td>14,456</td><td>193</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:30%;background:#22d3a0"></div></div><span class="rpct" style="color:#22d3a0">1.34%</span></div>
+        </td><td><span class="badge-sm b-green">Thấp</span></td><td>223,542.64</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+        <tr><td class="acc">ACC8</td><td>14,402</td><td>182</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:22%;background:#22d3a0"></div></div><span class="rpct" style="color:#22d3a0">1.26%</span></div>
+        </td><td><span class="badge-sm b-green">Thấp</span></td><td>616,155.70</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+        <tr><td class="acc">ACC7</td><td>14,581</td><td>177</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:18%;background:#22d3a0"></div></div><span class="rpct" style="color:#22d3a0">1.21%</span></div>
+        </td><td><span class="badge-sm b-green">Thấp</span></td><td>131,821.68</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+        <tr><td class="acc">ACC5</td><td>14,630</td><td>176</td><td>
+          <div class="rbar"><div class="rbar-bg"><div class="rbar-fill" style="width:17%;background:#22d3a0"></div></div><span class="rpct" style="color:#22d3a0">1.20%</span></div>
+        </td><td><span class="badge-sm b-green">Thấp</span></td><td>873,004.79</td><td style="color:#22d3a0">🟢 Bình thường</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /page 2 -->
+
+<!-- ===== PAGE 3 ===== -->
+<div class="page">
+
+<!-- TOP 10 TABLE -->
+<div class="section">
+  <div class="sec-header"><span class="sec-num">04</span><h2>Top 10 Giao Dịch Bất Thường Giá Trị Cao Nhất</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Thời gian</th><th>Mã GD</th><th>Tài khoản</th><th>Số tiền</th><th>Đối tác</th><th>Loại GD</th><th>Địa điểm</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:#f25c7e">1</strong></td><td>03/01/2023 06:15</td><td class="txn">TXN1049</td><td class="acc">ACC14</td><td class="amt">978,942.26</td><td><span class="badge-sm b-yellow">MerchantJ</span></td><td><span class="badge-sm b-teal">Transfer</span></td><td>New York</td></tr>
+        <tr><td><strong style="color:#f25c7e">2</strong></td><td>01/02/2023 15:40</td><td class="txn">TXN190</td><td class="acc">ACC5</td><td class="amt">873,004.79</td><td><span class="badge-sm b-yellow">MerchantI</span></td><td><span class="badge-sm b-red">Withdrawal</span></td><td>Los Angeles</td></tr>
+        <tr><td><strong style="color:#f25c7e">3</strong></td><td>03/01/2023 17:28</td><td class="txn">TXN827</td><td class="acc">ACC12</td><td class="amt">712,076.97</td><td><span class="badge-sm b-yellow">MerchantA</span></td><td><span class="badge-sm b-red">Withdrawal</span></td><td>Tokyo</td></tr>
+        <tr><td>4</td><td>29/05/2023 13:40</td><td class="txn">TXN1249</td><td class="acc">ACC5</td><td class="amt">689,504.90</td><td><span class="badge-sm b-yellow">MerchantI</span></td><td><span class="badge-sm b-purple">Purchase</span></td><td>San Francisco</td></tr>
+        <tr><td>5</td><td>28/05/2023 12:39</td><td class="txn">TXN1359</td><td class="acc">ACC8</td><td class="amt">616,155.70</td><td><span class="badge-sm b-yellow">MerchantC</span></td><td><span class="badge-sm b-purple">Purchase</span></td><td>New York</td></tr>
+        <tr><td>6</td><td>03/01/2023 17:33</td><td class="txn">TXN1690</td><td class="acc">ACC8</td><td class="amt">489,492.30</td><td><span class="badge-sm b-yellow">MerchantF</span></td><td><span class="badge-sm b-purple">Purchase</span></td><td>Tokyo</td></tr>
+        <tr><td>7</td><td>04/01/2023 05:54</td><td class="txn">TXN667</td><td class="acc">ACC3</td><td class="amt">272,990.11</td><td><span class="badge-sm b-yellow">MerchantE</span></td><td><span class="badge-sm b-teal">Transfer</span></td><td>Los Angeles</td></tr>
+        <tr><td>8</td><td>28/05/2023 09:13</td><td class="txn">TXN141</td><td class="acc">ACC4</td><td class="amt">223,542.64</td><td><span class="badge-sm b-yellow">MerchantG</span></td><td><span class="badge-sm b-red">Withdrawal</span></td><td>San Francisco</td></tr>
+        <tr><td>9</td><td>28/05/2023 11:06</td><td class="txn">TXN543</td><td class="acc">ACC2</td><td class="amt">191,561.95</td><td><span class="badge-sm b-yellow">MerchantJ</span></td><td><span class="badge-sm b-purple">Purchase</span></td><td>San Francisco</td></tr>
+        <tr><td>10</td><td>04/01/2023 05:08</td><td class="txn">TXN625</td><td class="acc">ACC1</td><td class="amt">187,344.37</td><td><span class="badge-sm b-yellow">MerchantD</span></td><td><span class="badge-sm b-purple">Purchase</span></td><td>San Francisco</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="section">
+  <div class="sec-header"><span class="sec-num">05</span><h2>Phân Tích Chuyên Sâu</h2></div>
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="i-icon">📈</div>
+      <div><div class="i-title">Xu hướng tăng cuối kỳ</div>
+      <div class="i-text">Tháng 5/2023 đạt đỉnh 798 bất thường (1.79%), tăng 30% so với tháng 1. Cần điều tra nguyên nhân tăng đột biến trước khi đóng sổ kỳ tiếp.</div></div>
+    </div>
+    <div class="insight-card">
+      <div class="i-icon">🏦</div>
+      <div><div class="i-title">ACC14 – Giao dịch cực cao</div>
+      <div class="i-text">Giao dịch TXN1049 đạt 978,942.26 — gấp 19.5× giá trị trung bình hệ thống. Transfer đến New York qua MerchantJ lúc 6:15 sáng cần xác minh ngay.</div></div>
+    </div>
+    <div class="insight-card">
+      <div class="i-icon">⚡</div>
+      <div><div class="i-title">Tần suất cao là rủi ro chính</div>
+      <div class="i-text">99.7% bất thường đến từ tần suất >9.7 GD/giờ. Gợi ý hành vi structuring (phân mảnh giao dịch để né kiểm soát) hoặc lỗi hệ thống tự động.</div></div>
+    </div>
+    <div class="insight-card">
+      <div class="i-icon">🏪</div>
+      <div><div class="i-title">MerchantD đáng chú ý nhất</div>
+      <div class="i-text">MerchantD xuất hiện trong 365 giao dịch bất thường, nhiều hơn MerchantB 22%. Cần rà soát hợp đồng và lịch sử giao dịch với đối tác này.</div></div>
+    </div>
+    <div class="insight-card">
+      <div class="i-icon">🌍</div>
+      <div><div class="i-title">Rủi ro phân bổ toàn cầu đều</div>
+      <div class="i-text">5 địa điểm có phân bố bất thường khá đều (627–681), cho thấy rủi ro mang tính hệ thống, không tập trung vào một khu vực địa lý cụ thể.</div></div>
+    </div>
+    <div class="insight-card">
+      <div class="i-icon">🔄</div>
+      <div><div class="i-title">Transfer có rủi ro cao nhất</div>
+      <div class="i-text">Giao dịch Transfer chiếm tỷ lệ bất thường cao nhất (1,149 GD). Cần kiểm soát chặt hơn quy trình phê duyệt chuyển tiền, đặc biệt vào giờ sáng sớm.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONCLUSION -->
+<div class="section">
+  <div class="sec-header"><span class="sec-num">06</span><h2>Kết Luận &amp; Khuyến Nghị</h2></div>
+  <div class="conclusion">
+    <h2>⚖️ Đánh Giá Tổng Thể Rủi Ro: TRUNG BÌNH – CAO</h2>
+    <p>Sau phân tích <strong>216,960 giao dịch sổ cái</strong> (01/01 – 31/05/2023), hệ thống phát hiện <strong>3,299 giao dịch bất thường (1.52%)</strong> qua 4 phương pháp độc lập: IQR, Z-Score, High-Frequency Detection và Duplicate Analysis.</p>
+    <p><strong>Phát hiện trọng yếu:</strong></p>
+    <ul>
+      <li>🔴 <strong>11 giao dịch Z-Score</strong> và <strong>7 giao dịch IQR</strong> vượt xa phân phối chuẩn — giá trị lớn nhất 978,942.26 cần xác minh phê duyệt ngay.</li>
+      <li>🟡 <strong>3,288 trường hợp tần suất cao</strong> (&gt;9.7 GD/giờ) — dấu hiệu giao dịch phân mảnh (structuring) hoặc lỗi xử lý tự động.</li>
+      <li>🟠 Tháng 5/2023 là <strong>đỉnh bất thường</strong> trong kỳ — 798 giao dịch, tăng 30% so tháng 1. Cần điều tra trước khi đóng sổ.</li>
+      <li>🔵 <strong>ACC15, ACC3, ACC13</strong> có tỷ lệ bất thường cao nhất (&gt;1.74%) — ưu tiên audit chuyên sâu ngay.</li>
+    </ul>
+    <p><strong>Khuyến nghị:</strong></p>
+    <ul>
+      <li>✅ Xác minh toàn bộ 7 giao dịch IQR và 11 giao dịch Z-Score với cấp quản lý liên quan.</li>
+      <li>✅ Thiết lập ngưỡng cảnh báo tự động &lt;10 GD/giờ/tài khoản trong hệ thống giám sát.</li>
+      <li>✅ Audit đặc biệt ACC14, ACC5, ACC12 do có giao dịch giá trị cực cao (&gt;600,000).</li>
+      <li>✅ Điều tra quan hệ với MerchantD và MerchantI — hai đối tác có bất thường nhiều nhất.</li>
+      <li>✅ Tăng cường kiểm soát Transfer và Withdrawal vào khung giờ sáng sớm (5:00–8:00).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer-note">
+  Báo cáo được tạo tự động bằng phân tích thống kê IQR, Z-Score, High-Frequency Detection và Duplicate Analysis.<br>
+  © 2026 Kiểm Toán Nội Bộ · Dữ liệu: financial_anomaly_data.csv · 216,960 giao dịch đã phân tích · Tạo ngày 11/05/2026
+</div>
+
+</div><!-- /page 3 -->
+</body>
+</html>
